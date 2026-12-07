@@ -13,6 +13,7 @@ from inapp_ad_debugger import __version__
 from inapp_ad_debugger.appads import check_app_ads, store_url
 from inapp_ad_debugger.demo import CAPTURES, demo_ads_context, demo_capture
 from inapp_ad_debugger.inspect import inspect_capture
+from inapp_ad_debugger.localfiles import refusal
 
 CREDIT = "OpenAds by Zayeem — https://github.com/mzayeem17"
 
@@ -32,6 +33,9 @@ In-app ad debugger: explains the ad requests in a proxy capture of a mobile app.
 
 {CREDIT}
 """
+
+CAPTURE_FILES = (".har", ".chlsj", ".json")
+MAX_CAPTURE_BYTES = 500_000_000
 
 _READ_ONLY = ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=True)
 
@@ -62,9 +66,10 @@ def inspect_capture_tool(
         elif value[:1] in ("{", "["):
             data = value
         else:
+            # The path comes from a model: only capture-like files are read (see localfiles).
+            if why := refusal(Path(value), CAPTURE_FILES, max_bytes=MAX_CAPTURE_BYTES):
+                return {"verdict": f"Not read: {why}.", "ok": False}
             data = Path(value).expanduser()
-            if not data.is_file():
-                return {"verdict": f"Not read: no such file: {value}", "ok": False}
         if platform is not None and platform.lower() not in ("ios", "android"):
             return {"verdict": "Not read: platform must be ios or android.", "ok": False}
         if ctx is None and app_ads:

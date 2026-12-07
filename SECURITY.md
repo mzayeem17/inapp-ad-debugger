@@ -22,3 +22,5 @@ A proxy capture of an app holds the device's advertising ID, consent strings, IP
 ## The MCP server
 
 Both tools are read-only. `inspect_capture` reads the file path it is given with the permissions of the user running the server, and returns findings, not the file. Do not expose the server to people who should not read files on that machine.
+
+A capture is someone else's data. Compressed bodies are inflated to at most 8 MB, so a small file cannot exhaust memory. Over MCP the file path comes from a model, so `inspect_capture` reads a local file only if it is a `.har`, `.chlsj` or `.json` file that is not hidden or inside a hidden folder. app-ads.txt fetches go through the ads.txt manager's network guard (public internet only, every redirect hop checked).

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import base64
 import binascii
-import gzip
 import json
 import zlib
 from dataclasses import dataclass, field
@@ -15,6 +14,7 @@ from urllib.parse import parse_qsl, urlsplit
 from inapp_ad_debugger.models import Exchange
 
 MAX_BODY = 2_000_000  # characters kept per body; ad requests are far smaller
+MAX_INFLATED = 8_000_000  # bytes a compressed body may expand to
 
 
 class CaptureError(ValueError):
@@ -79,12 +79,13 @@ def _decode(text: str | None, encoding: str | None, content_encoding: str | None
     if blob is None:
         return text[:MAX_BODY]
     enc = (content_encoding or "").lower()
+    # Inflate at most MAX_INFLATED bytes: a few kilobytes of gzip can expand to gigabytes.
     try:
         if blob[:2] == b"\x1f\x8b" or "gzip" in enc:
-            blob = gzip.decompress(blob)
+            blob = zlib.decompressobj(wbits=zlib.MAX_WBITS | 16).decompress(blob, MAX_INFLATED)
         elif "deflate" in enc:
-            blob = zlib.decompress(blob)
-    except (OSError, zlib.error, EOFError):
+            blob = zlib.decompressobj().decompress(blob, MAX_INFLATED)
+    except zlib.error:
         pass
     try:
         return blob.decode("utf-8")[:MAX_BODY]
