@@ -84,6 +84,19 @@ Only capture a device you own or have permission to test. A capture holds the de
 
 Findings that rest on a heuristic instead of a spec are marked `[judgement call]` in text and `"assumption": true` in JSON.
 
+## Finding codes
+
+Every finding has a stable `code`, so you can filter the JSON output or track a problem across builds.
+
+| Area | Codes |
+| --- | --- |
+| Capture | `empty-capture`, `no-ad-requests` |
+| IDs | `ifa-missing`, `ifa-zeroed`, `ifa-invalid`, `ifa-with-lmt`, `ifa-with-att-denied`, `ifa-cleartext`, `coppa-with-ifa`, `ifa-inconsistent`, `lmt-conflict`, `att-status-missing` (info), `tracking-limited` (info) |
+| Consent | `consent-string-missing`, `consent-not-passed`, `consent-string-malformed`, `us-privacy-malformed`, `gpp-without-sid`, `gdpr-conflict`, `no-privacy-signals` (info) |
+| Bundle | `bundle-missing`, `bundle-mismatch`, `bundle-inconsistent`, `ios-bundle-not-numeric`, `store-url-mismatch` |
+| app-ads.txt | `app-ads-not-found`, `app-ads-not-located`, `app-ads-file-errors`, `network-not-in-app-ads`, `seller-not-in-app-ads`, `publisher-id-not-in-app-ads` |
+| Delivery | `cleartext-request`, `request-failed`, `slow-response`, `session-no-fill`, `bid-below-floor` (info) |
+
 ## CLI
 
 ```text
