@@ -1,16 +1,39 @@
 # inapp-ad-debugger
 
 [![CI](https://github.com/mzayeem17/inapp-ad-debugger/actions/workflows/ci.yml/badge.svg)](https://github.com/mzayeem17/inapp-ad-debugger/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)
+![MCP server](https://img.shields.io/badge/MCP-server-teal.svg)
 
-**Read a proxy capture of a mobile app and find out why its ads are not earning: which SDKs were called, how the mediation waterfall ran, what was bid, and which requests went out with a missing ID, no consent string or the wrong bundle.**
-
-Run your app through Charles, mitmproxy or Proxyman, export the session as a HAR file, and hand it to `inapp-ad-debugger`. It names every ad SDK in the capture, rebuilds each ad opportunity step by step, checks the advertising ID (IDFA / GAID), the privacy signals and the app bundle on every request, and compares the networks it saw with the app's app-ads.txt. Every result starts with a verdict, followed by the evidence with request numbers.
-
-You can use it as a CLI, as a Python library, or as an MCP server for Claude.
-
-Part of **OpenAds by Zayeem**, a set of open-source tools for AdOps, yield and ad troubleshooting.
+**Read a proxy capture of a mobile app and find out why its ads are not earning: which SDKs were called, how the mediation waterfall ran, what was bid, and which requests went out with a missing ID, no consent string or the wrong bundle. An open-source in-app ad debugger for the command line, Python and Claude (MCP).**
 
 ![Report for the "broken" demo capture](docs/demo.svg)
+
+Part of **OpenAds by Zayeem**, open-source tools for ad ops, yield and ad troubleshooting: [OpenAds GAM](https://github.com/mzayeem17/openads-gam) · [OpenAds SpringServe](https://github.com/mzayeem17/openads-springserve) · [OpenAds Buy Side](https://github.com/mzayeem17/openads-buyside) · [vast-inspector](https://github.com/mzayeem17/vast-inspector) · [adstxt-manager](https://github.com/mzayeem17/adstxt-manager) · [schain-validator](https://github.com/mzayeem17/schain-validator) · [ad-debugger-extension](https://github.com/mzayeem17/ad-debugger-extension) · [inapp-ad-debugger](https://github.com/mzayeem17/inapp-ad-debugger) · [creative-safety-scanner](https://github.com/mzayeem17/creative-safety-scanner)
+
+> v0.1.2 · Demo mode needs no credentials, no network and no device
+
+## Why this exists
+
+On a website you can open developer tools and watch the ad calls. In an app you cannot. The mediation SDK decides which network to call and in what order, and all you see is a low fill rate in a dashboard a day later. The capture from a proxy holds the answer, but it is thousands of requests to dozens of hosts.
+
+`inapp-ad-debugger` reads that capture for you. Run your app through Charles, mitmproxy or Proxyman, export the session as a HAR file, and hand it over. It names every ad SDK, rebuilds each ad opportunity step by step, checks the advertising ID, the privacy signals and the app bundle on every request, and compares the networks it saw with the app's app-ads.txt. Every result starts with a verdict, followed by the evidence with request numbers.
+
+## What it answers
+
+- **"Why is fill low in my app?"** Each ad opportunity with the networks called, in what order, how long each took, and where it ended with no ad.
+- **"Is my mediation set up the way I think?"** Waterfall or in-app bidding, and which networks were really called.
+- **"Are my requests losing value?"** Missing or zeroed advertising IDs, missing consent strings, a wrong or inconsistent bundle.
+- **"Does my app-ads.txt cover the networks I use?"** Networks and seller IDs that are called but not listed.
+- **"What was bid?"** Floors, prices, advertiser domains and no-bid reasons from the bid traffic in the capture.
+
+## Who it is for
+
+- **App publishers and monetisation managers** chasing low fill or low eCPM.
+- **Ad ops and mediation specialists** checking an SDK setup or an update before release.
+- **App developers and QA** who need to confirm privacy signals are passed correctly.
+
+It runs three ways: as a command-line tool, as a Python library, and as an MCP server so you can ask Claude.
 
 ## 60-second quick start (demo mode: no credentials, no network, no device)
 
@@ -181,8 +204,6 @@ uv run pytest -m live         # opt-in: a real store lookup (INAPP_LIVE_BUNDLE) 
 uv run ruff check . && uv run ruff format --check . && uv run mypy src
 ```
 
-[research-notes.md](research-notes.md) lists the specs and versions this tool is built against, and the rules it derives from them. [PLAN.md](PLAN.md) maps the features to the modules.
-
 ## Limitations
 
 - **It reads what the proxy decrypted.** Apps and SDKs that pin certificates show up as undecrypted tunnels or not at all, and their requests cannot be checked. Charles CONNECT tunnels are counted and reported.
@@ -195,6 +216,10 @@ uv run ruff check . && uv run ruff format --check . && uv run mypy src
 - **The app-ads.txt comparison works by domain.** A network is matched through the domain it uses in app-ads.txt lines, where the catalogue knows it. Networks without one are not compared.
 - **Store lookups depend on the store.** The developer website is read from the listing's `appstore:developer_url` tag. Where a listing does not publish it, pass the website yourself.
 - **Not yet run on a capture from a physical device.** The tests use synthetic captures built to the HAR 1.2 and Charles JSON layouts. If a real export is read wrongly, please open an issue with a synthetic snippet.
+
+## Feedback
+
+If an SDK is not recognised or a capture is read wrongly, please [open an issue](https://github.com/mzayeem17/inapp-ad-debugger/issues). A star helps other ad ops teams find the project.
 
 ## License
 
