@@ -37,13 +37,12 @@ It runs three ways: as a command-line tool, as a Python library, and as an MCP s
 
 ## 60-second quick start (demo mode: no credentials, no network, no device)
 
+It is on [PyPI](https://pypi.org/project/inapp-ad-debugger/), so there is nothing to clone. `uvx` comes with [uv](https://docs.astral.sh/uv/) and runs the tool in its own environment. If you prefer pip: `pip install inapp-ad-debugger`, then run the same commands without `uvx`.
+
 ```bash
-git clone https://github.com/mzayeem17/inapp-ad-debugger.git
-cd inapp-ad-debugger
-uv sync
-uv run inapp-ad-debugger inspect demo:broken
-uv run inapp-ad-debugger inspect demo:healthy
-uv run inapp-ad-debugger appads demo:com.acme.puzzle
+uvx inapp-ad-debugger inspect demo:broken
+uvx inapp-ad-debugger inspect demo:healthy
+uvx inapp-ad-debugger appads demo:com.acme.puzzle
 ```
 
 Demo mode reads synthetic captures of two fictional apps whose SDKs all live on `*.example` hosts. The first command starts with:
@@ -71,10 +70,10 @@ Ad opportunities (2)
 To check your own app:
 
 ```bash
-uv run inapp-ad-debugger inspect capture.har                              # everything in the capture
-uv run inapp-ad-debugger inspect capture.har --bundle com.yourapp.id      # say which bundle is right
-uv run inapp-ad-debugger inspect capture.har --app-ads auto               # also check app-ads.txt
-uv run inapp-ad-debugger appads com.yourapp.id                            # app-ads.txt alone
+uvx inapp-ad-debugger inspect capture.har                              # everything in the capture
+uvx inapp-ad-debugger inspect capture.har --bundle com.yourapp.id      # say which bundle is right
+uvx inapp-ad-debugger inspect capture.har --app-ads auto               # also check app-ads.txt
+uvx inapp-ad-debugger appads com.yourapp.id                            # app-ads.txt alone
 ```
 
 The exit code is 0 when there are no errors, 1 when there are, and 2 for a bad argument.
@@ -172,7 +171,7 @@ Two read-only tools: `inspect_capture` and `check_app_ads`.
 Claude Code:
 
 ```bash
-claude mcp add inapp-ad-debugger -- uv run --directory /path/to/inapp-ad-debugger inapp-ad-debugger serve
+claude mcp add inapp-ad-debugger -- uvx inapp-ad-debugger serve
 ```
 
 Claude Desktop (`claude_desktop_config.json`):
@@ -180,10 +179,7 @@ Claude Desktop (`claude_desktop_config.json`):
 ```json
 {
   "mcpServers": {
-    "inapp-ad-debugger": {
-      "command": "uv",
-      "args": ["run", "--directory", "/path/to/inapp-ad-debugger", "inapp-ad-debugger", "serve"]
-    }
+    "inapp-ad-debugger": { "command": "uvx", "args": ["inapp-ad-debugger", "serve"] }
   }
 }
 ```
@@ -199,6 +195,9 @@ No credentials and no settings are needed. `.env.example` lists two variables th
 ## Development
 
 ```bash
+git clone https://github.com/mzayeem17/inapp-ad-debugger.git
+cd inapp-ad-debugger
+uv sync
 uv run pytest                 # unit tests, no network
 uv run pytest -m live         # opt-in: a real store lookup (INAPP_LIVE_BUNDLE) and your own capture (INAPP_LIVE_CAPTURE)
 uv run ruff check . && uv run ruff format --check . && uv run mypy src
