@@ -222,4 +222,4 @@ If an SDK is not recognised or a capture is read wrongly, please [open an issue]
 
 ## License
 
-MIT © Mohttashim Zayeem Chekan. OpenAds by Zayeem.
+MIT. OpenAds by Zayeem.
